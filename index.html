@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediBot — AI Health Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080f1d;--panel:#0b1424;--card:#101b2e;--line:#1a2840;--teal:#00d4aa;--violet:#7c6cf0;--text:#e8eef8;--mut:#6f84a3;--dim:#3d4f6b;--warn:#f5a524;--bad:#ef4444;--ok:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:14px Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit}
+header{height:56px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+#dot{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px}
+#top{font:13px 'JetBrains Mono',monospace;color:var(--teal)}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr 330px}
+aside{background:var(--panel);padding:20px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+aside.l{border-right:1px solid var(--line)}aside.r{border-left:1px solid var(--line)}
+.lbl{font-size:11px;letter-spacing:.14em;color:var(--dim);font-weight:600;text-transform:uppercase;margin:4px 6px 0}
+.vc{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:12px;padding:14px 16px}
+.vc.warn{border-top-color:var(--warn)}.vc.bad{border-top-color:var(--bad)}.vc.plain{border-top-color:var(--line)}
+.vc h4{font-size:12px;letter-spacing:.1em;color:var(--mut);font-weight:500;text-transform:uppercase}
+.vc b{display:block;font:700 40px 'JetBrains Mono',monospace;color:var(--teal);margin-top:6px}
+.vc.warn b{color:var(--warn)}.vc.bad b{color:var(--bad)}
+.vc small{font-size:11px;color:var(--dim)}
+.conn{align-self:flex-start;border:1px solid rgba(34,197,94,.5);background:rgba(34,197,94,.08);color:var(--ok);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:500;display:flex;gap:8px;align-items:center}
+.conn.sim{border-color:rgba(245,165,36,.5);background:rgba(245,165,36,.08);color:var(--warn)}
+.conn i{width:7px;height:7px;border-radius:50%;background:currentColor}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:20px;font-weight:600}.ch p{font-size:14px;color:var(--mut);margin-top:3px}
+.btn{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--teal);color:var(--text)}
+#msgs{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:14px}
+.empty{margin:auto;text-align:center;max-width:520px;color:var(--mut);font-size:18px;line-height:1.7}
+.empty svg{opacity:.55;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:9px 18px;font-size:15px;cursor:pointer}
+.chip:hover:not(:disabled){border-color:var(--teal);color:var(--teal);background:rgba(0,212,170,.08)}
+.chip:disabled{opacity:.4;cursor:default}
+.m{display:flex;max-width:80%;animation:up .2s}.m.u{align-self:flex-end}
+@keyframes up{from{opacity:0;transform:translateY(6px)}}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px 16px;line-height:1.6;font-size:14.5px}
+.m.u .bub{background:rgba(124,108,240,.14);border-color:rgba(124,108,240,.3);border-radius:14px 14px 4px 14px}
+.bub .chips{justify-content:flex-start;margin-top:10px}.bub .chip{font-size:13px;padding:6px 14px}
+.bub code{background:var(--bg);padding:1px 6px;border-radius:4px}
+.ty i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:var(--teal);animation:bl 1.2s infinite}
+.ty i:nth-child(2){animation-delay:.2s}.ty i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.res{background:#0d1829;border:1px solid rgba(0,212,170,.3);border-radius:12px;padding:14px;margin-top:10px}
+.res .n{font-size:17px;font-weight:600;color:var(--teal);margin:6px 0}
+.res p{font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:8px}
+.res li{font-size:13px;color:var(--mut);margin:4px 0 0 18px}
+.res .lbl{margin:8px 0 0}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;background:rgba(0,212,170,.14);color:var(--teal)}
+.badge.high{background:rgba(245,165,36,.15);color:var(--warn)}
+.urgent{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:10px}
+.disc{font-size:11px;color:var(--dim);margin-top:10px}
+.bar{display:flex;gap:12px;padding:16px 28px;border-top:1px solid var(--line)}
+.bar input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px;height:56px;color:var(--text);font:15px 'JetBrains Mono',monospace;outline:none}
+.bar input::placeholder{color:var(--dim)}.bar input:focus{border-color:var(--teal)}
+.send{background:var(--teal);color:#06231d;border:0;border-radius:12px;padding:0 28px;font-weight:700;font-size:17px;cursor:pointer}
+.send:hover{filter:brightness(1.1)}
+.mic{width:56px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:20px;cursor:pointer}
+.mic:hover{border-color:var(--teal)}.mic.on{border-color:var(--bad);color:var(--bad);animation:pl 1.2s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 6px rgba(239,68,68,.18)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:16px;margin-bottom:6px}.card h3 span{color:var(--violet);font-size:20px;margin-right:6px}
+.card label{display:block;font-size:12px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;margin:12px 0 6px}
+.card input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--text);font:inherit;font-size:15px;outline:none;color-scheme:dark}
+.card input:focus{border-color:var(--teal)}
+.add{width:100%;margin-top:16px;padding:12px;border-radius:10px;border:1px solid var(--teal);background:rgba(0,212,170,.12);color:var(--teal);font-weight:600;font-size:15px;cursor:pointer}
+.add:hover{background:rgba(0,212,170,.24)}
+.med{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:12px;padding:14px}
+.med.done{opacity:.55}.med.done .mn{text-decoration:line-through}
+.med input{accent-color:var(--ok);width:18px;height:18px}
+.mn{font-weight:600;font-size:16px}.md{font-size:13px;color:var(--mut);margin-top:2px}
+.x{margin-left:auto;background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;width:34px;height:34px;cursor:pointer}
+.x:hover{color:var(--bad);border-color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);background:var(--card);border:1px solid var(--teal);border-radius:12px;padding:12px 20px;transition:transform .3s;z-index:9}
+#toast.show{transform:translate(-50%,0)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+@media(max-width:1000px){body{overflow:auto}.app{grid-template-columns:1fr}main{min-height:80vh}aside.l,aside.r{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <span id="dot" title="Bot server"></span>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7c6cf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2" fill="#38bdf8" stroke="#38bdf8"/></svg>MediBot</div>
+  <div id="top">All vitals normal | SpO2 98.0% | HR 75 bpm</div>
+</header>
+<div class="app">
+  <aside class="l">
+    <div class="lbl">Live Vitals</div>
+    <div class="vc" id="c-spo2"><h4>Blood Oxygen · SpO₂</h4><b id="spo2">98.0</b></div>
+    <div class="vc" id="c-hr"><h4>Heart Rate</h4><b id="hr">75</b></div>
+    <div class="vc"><h4>Blood Pressure</h4><b id="bp">—</b><small>mmHg (systolic / diastolic)</small></div>
+    <div class="lbl">Connection</div>
+    <div class="conn" id="conn"><i></i><span id="conn-t">ESP32 Connected</span></div>
+    <div class="vc plain"><h4>SpO₂ trend (last 20 readings)</h4><svg id="spark" viewBox="0 0 240 70" width="100%"></svg></div>
+  </aside>
+
+  <main>
+    <div class="ch">
+      <div><h2>AI Health Assistant</h2><p>Ask about your vitals, symptoms, or medicine schedule</p></div>
+      <button class="btn" onclick="clearChat()">🗑 Clear chat</button>
+    </div>
+    <div id="msgs"></div>
+    <div class="bar">
+      <input id="inp" autocomplete="off" placeholder="Ask about your health, symptoms, or medicines… (Enter to send)" onkeydown="if(event.key==='Enter')send()">
+      <button class="mic" id="mic" onclick="mic()" title="Speak">🎤</button>
+      <button class="send" onclick="send()">Send →</button>
+    </div>
+  </main>
+
+  <aside class="r">
+    <div class="lbl">Medicine Schedule</div>
+    <div class="card">
+      <h3><span>＋</span>Add Medicine</h3>
+      <label>Medicine name</label><input id="mn" placeholder="e.g. Paracetamol">
+      <label>Dose</label><input id="md" placeholder="e.g. 500 mg">
+      <label>Time</label><input id="mt" type="time">
+      <button class="add" onclick="addMed()">Add to Schedule</button>
+    </div>
+    <div class="lbl">Today's Schedule</div>
+    <div id="meds" style="display:flex;flex-direction:column;gap:10px"></div>
+  </aside>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const API = (location.protocol === 'file:' || location.port !== '5000') ? 'http://localhost:5000' : '';
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+let tt;function toast(m,i='✅'){const t=$('toast');t.textContent=i+'  '+m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3000)}
+
+/* ───────── VITALS (real ESP32 via /api/vitals, else demo data) ───────── */
+let V = {spo2:98, hr:75, sys:null, dia:null, live:false};
+const hist = Array.from({length:20}, () => 97 + Math.random()*2);
+async function pollVitals(){
+  try{const r=await fetch(API+'/api/vitals');if(!r.ok)throw 0;const d=await r.json();V={spo2:+d.spo2,hr:+d.hr,sys:d.sys||null,dia:d.dia||null,live:true}}
+  catch(e){V.live=false;V.spo2=+(96.5+Math.random()*2.5).toFixed(1);V.hr=Math.round(70+Math.random()*12)}
+  hist.push(V.spo2);hist.shift();drawVitals();
+}
+function spark(){
+  const W=240,H=70,x0=34,lo=88,hi=100,Y=v=>6+(1-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo))*(H-12);
+  const line=hist.map((v,i)=>(x0+i*(W-x0-4)/(hist.length-1)).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  const g=n=>`<text x="2" y="${Y(n)+3}" fill="#3d4f6b" font-size="8" font-family="monospace">${n}</text><line x1="${x0}" x2="${W-4}" y1="${Y(n)}" y2="${Y(n)}" stroke="#1a2840" stroke-width=".6"/>`;
+  $('spark').innerHTML=g(100)+g(90)+g(88)+`<polygon points="${x0},${H-6} ${line} ${W-4},${H-6}" fill="rgba(0,212,170,.13)"/><polyline points="${line}" fill="none" stroke="#00d4aa" stroke-width="1.6" stroke-linejoin="round"/>`;
+}
+function drawVitals(){
+  const s=V.spo2,h=V.hr,sl=s<92?'bad':s<95?'warn':'',hl=(h>120||h<45)?'bad':(h>100||h<55)?'warn':'';
+  $('c-spo2').className='vc '+sl;$('c-hr').className='vc '+hl;
+  $('spo2').textContent=s.toFixed(1);$('hr').textContent=h;$('bp').textContent=V.sys?V.sys+'/'+V.dia:'—';
+  $('top').textContent=((sl||hl)?'⚠ Check vitals':'All vitals normal')+' | SpO2 '+s.toFixed(1)+'% | HR '+h+' bpm';
+  $('conn').className='conn'+(V.live?'':' sim');$('conn-t').textContent=V.live?'ESP32 Connected':'Demo data (no ESP32)';
+  spark();
+}
+
+/* ───────── MEDICINES ───────── */
+const today=()=>new Date().toLocaleDateString('en-CA');
+let meds;try{meds=JSON.parse(localStorage.getItem('medibot_meds'))}catch(e){}
+if(!Array.isArray(meds))meds=[{id:1,name:'Paracetamol',dose:'500mg',time:'08:00'},{id:2,name:'Vitamin C',dose:'250mg',time:'13:00'},{id:3,name:'Metformin',dose:'500mg',time:'20:00'}];
+const save=()=>{try{localStorage.setItem('medibot_meds',JSON.stringify(meds))}catch(e){}};
+const taken=m=>m.takenOn===today();
+function renderMeds(){
+  const list=$('meds');list.innerHTML='';
+  [...meds].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).forEach(m=>{
+    const d=el('div','med'+(taken(m)?' done':'')),cb=el('input'),info=el('div'),x=el('button','x','✕');
+    cb.type='checkbox';cb.checked=taken(m);cb.onchange=()=>{m.takenOn=cb.checked?today():null;save();renderMeds()};
+    info.append(el('div','mn',m.name),el('div','md',[m.dose,m.time].filter(Boolean).join(' · ')));
+    x.title='Remove';x.onclick=()=>{meds=meds.filter(k=>k!==m);save();renderMeds()};
+    d.append(cb,info,x);list.appendChild(d);
+  });
+  if(!meds.length)list.appendChild(el('div','md','No medicines yet.'));
+}
+function addMed(){
+  const name=$('mn').value.trim();if(!name)return toast('Enter the medicine name','⚠️');
+  meds.push({id:Date.now(),name,dose:$('md').value.trim(),time:$('mt').value});save();renderMeds();
+  $('mn').value=$('md').value=$('mt').value='';toast(name+' added');
+  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+}
+function remind(){
+  const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  meds.forEach(m=>{if(m.time===hm&&!taken(m)&&m.alerted!==today()+hm){m.alerted=today()+hm;toast('Time for '+m.name+' '+(m.dose||''),'💊');
+    if('Notification' in window&&Notification.permission==='granted')new Notification('Time for '+m.name,{body:m.dose||''})}});
+}
+
+/* ───────── CHAT ───────── */
+let sessionId=null;
+const EMPTY='<div class="empty" id="empty"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#4a46a8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2" fill="#1d4ed8" stroke="#1d4ed8"/></svg><div>Hi! I’m MediBot. Ask me about your vitals, medicines, or any health concern.</div><div class="chips">'
+  +['My vitals?','Headache help','Pending meds?','Fever advice','Low SpO₂?','Health summary'].map(q=>'<button class="chip" data-q="'+q+'">'+q+'</button>').join('')+'</div></div>';
+$('msgs').innerHTML=EMPTY;
+$('msgs').addEventListener('click',e=>{const c=e.target.closest('[data-q]');if(c)send(c.dataset.q)});
+
+function addMsg(role,html){
+  $('empty')?.remove();
+  const m=el('div','m '+(role==='user'?'u':'b')),b=el('div','bub');b.innerHTML=html;m.append(b);
+  $('msgs').appendChild(m);$('msgs').scrollTop=1e9;return b;
+}
+function clearChat(){sessionId=null;$('msgs').innerHTML=EMPTY}
+
+/* answers that use the live vitals / medicine list (no server needed) */
+function local(t){
+  const l=t.toLowerCase(),p=meds.filter(m=>!taken(m)),pl=p.length?p.map(m=>m.name+(m.time?' at '+m.time:'')).join(', '):'none';
+  if(/spo|oxygen/.test(l))return 'Your SpO₂ is '+V.spo2.toFixed(1)+'%. '+(V.spo2>=95?'That is in the normal range (95–100%).':'That is below the normal range (95–100%). Sit upright, breathe slowly and recheck in a few minutes. If it stays under 92% or you feel short of breath, seek medical help.');
+  if(/vital|heart rate|pulse|blood pressure/.test(l))return 'SpO₂ '+V.spo2.toFixed(1)+'%, heart rate '+V.hr+' bpm, blood pressure '+(V.sys?V.sys+'/'+V.dia+' mmHg':'not available')+'.'+(V.live?'':'\n(Demo data: no ESP32 connected.)');
+  if(/\bmeds?\b|medicine|schedule/.test(l))return p.length?'Pending today: '+pl+'.':'You have taken all of today’s medicines. 🎉';
+  if(/summary/.test(l))return 'Health summary\n• SpO₂ '+V.spo2.toFixed(1)+'%\n• Heart rate '+V.hr+' bpm\n• Pending medicines: '+pl+'\nDescribe any symptoms and I’ll help assess them.';
+  return null;
+}
+
+/* ───────── talk to the Python bot ───────── */
+async function callBot(message){
+  const r=await fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sessionId,message})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();sessionId=d.session_id;return d;
+}
+function resultCard(r){
+  const c=el('div','res');
+  if(r.urgent)c.appendChild(el('div','urgent','⚠️ Some of your symptoms can be serious. Please seek medical care promptly.'));
+  c.appendChild(el('span','badge'+(r.see_doctor?' high':''),r.see_doctor?'Consult a doctor':'Likely mild: take precautions'));
+  c.appendChild(el('div','n',r.primary));c.appendChild(el('p','',r.description));
+  if(r.secondary)c.appendChild(el('p','','It could also be '+r.secondary+'. '+r.secondary_description));
+  if(r.precautions.length){c.appendChild(el('div','lbl','Precautions'));const ul=el('ul');r.precautions.forEach(p=>ul.appendChild(el('li','',p)));c.appendChild(ul)}
+  c.appendChild(el('div','disc','This is not a medical diagnosis. Please consult a doctor.'));return c;
+}
+function bot(d){
+  const b=addMsg('bot',esc(d.message).replace(/\n/g,'<br>'));
+  if(d.options){
+    const w=el('div','chips');
+    d.options.forEach(o=>{const c=el('button','chip',o.label);c.onclick=()=>{w.querySelectorAll('button').forEach(x=>x.disabled=true);send(o.value,o.label)};w.appendChild(c)});
+    b.appendChild(w);
+  }
+  if(d.result){
+    b.appendChild(resultCard(d.result));
+    const w=el('div','chips'),c=el('button','chip','🔄 New check');c.onclick=()=>send('reset','New check');w.appendChild(c);b.appendChild(w);
+  }
+}
+async function send(forced,shown){
+  const inp=$('inp'),f=typeof forced==='string',msg=(f?forced:inp.value).trim();
+  if(!msg)return;if(!f)inp.value='';
+  addMsg('user',esc(shown||msg));
+  if(!f){const r=local(msg);if(r)return bot({message:r})}
+  addMsg('bot','<span class="ty"><i></i><i></i><i></i></span>').parentElement.id='ty';
+  try{const d=await callBot(msg);$('ty')?.remove();bot(d)}
+  catch(e){$('ty')?.remove();addMsg('bot','⚠️ Can’t reach the MediBot server. Start it with <code>python app.py</code> and open <code>http://localhost:5000</code>.')}
+}
+
+/* ───────── voice input ───────── */
+let rec=null;
+function mic(){
+  if(rec){rec.stop();return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return toast('Voice input needs Chrome or Edge','⚠️');
+  rec=new SR();rec.lang='en-IN';rec.interimResults=true;
+  rec.onstart=()=>$('mic').classList.add('on');
+  rec.onresult=e=>{$('inp').value=[...e.results].map(r=>r[0].transcript).join('')};
+  rec.onerror=e=>toast(e.error==='not-allowed'?'Microphone access denied':'Voice error: '+e.error,'🎤');
+  rec.onend=()=>{rec=null;$('mic').classList.remove('on');if($('inp').value.trim())send()};
+  rec.start();
+}
+
+/* ───────── backend status + start-up ───────── */
+async function ping(){
+  const d=$('dot');
+  try{const r=await fetch(API+'/api/health');if(!r.ok)throw 0;d.style.background='';d.style.boxShadow='';d.title='Bot server connected'}
+  catch(e){d.style.background='var(--bad)';d.style.boxShadow='0 0 8px var(--bad)';d.title='Bot server offline: run python app.py'}
+}
+renderMeds();drawVitals();pollVitals();ping();
+setInterval(pollVitals,3000);setInterval(ping,10000);setInterval(remind,20000);
+</script>
+</body>
+</html>
